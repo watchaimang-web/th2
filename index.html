@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมยิงตุ๊กตา</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #87ceeb;
+        overflow: hidden;
+        user-select: none;
+    }
+
+    #game {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        background:
+            linear-gradient(#87ceeb 0%, #bdefff 65%, #78c850 65%, #58a832 100%);
+        overflow: hidden;
+    }
+
+    #topbar {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        background: white;
+        padding: 12px 25px;
+        border-radius: 20px;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    #doll {
+        position: absolute;
+        width: 110px;
+        height: 110px;
+        cursor: crosshair;
+        transition: transform 0.1s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 80px;
+    }
+
+    #doll:active {
+        transform: scale(0.8);
+    }
+
+    #startScreen,
+    #gameOver {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: rgba(0,0,0,0.45);
+        color: white;
+        text-align: center;
+    }
+
+    #gameOver {
+        display: none;
+    }
+
+    h1 {
+        font-size: 48px;
+        margin: 10px;
+        text-shadow: 3px 3px 5px #333;
+    }
+
+    button {
+        border: none;
+        padding: 15px 35px;
+        border-radius: 30px;
+        background: #ff4d6d;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+    }
+
+    button:hover {
+        background: #ff1744;
+        transform: scale(1.05);
+    }
+
+    .bullet {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: black;
+        border-radius: 50%;
+        pointer-events: none;
+        animation: bulletEffect 0.3s forwards;
+    }
+
+    @keyframes bulletEffect {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(5);
+            opacity: 0;
+        }
+    }
+
+    #message {
+        position: absolute;
+        color: #ff1744;
+        font-size: 35px;
+        font-weight: bold;
+        pointer-events: none;
+        animation: scoreEffect 0.6s forwards;
+        z-index: 15;
+    }
+
+    @keyframes scoreEffect {
+        0% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        100% {
+            opacity: 0;
+            transform: translateY(-70px);
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div id="topbar">
+        🎯 คะแนน: <span id="score">0</span>
+        &nbsp; | &nbsp;
+        ⏱️ เวลา: <span id="time">30</span>
+    </div>
+
+    <div id="startScreen">
+        <h1>🧸 เกมยิงตุ๊กตา 🎯</h1>
+        <p style="font-size:22px;">
+            ยิงตุ๊กตาให้ได้มากที่สุดภายใน 30 วินาที!
+        </p>
+        <button onclick="startGame()">เริ่มเกม</button>
+    </div>
+
+    <div id="gameOver">
+        <h1>🎉 หมดเวลา!</h1>
+        <p style="font-size:30px;">
+            คะแนนของคุณคือ <strong id="finalScore">0</strong>
+        </p>
+        <button onclick="startGame()">เล่นอีกครั้ง</button>
+    </div>
+
+    <div id="doll">🧸</div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const doll = document.getElementById("doll");
+const scoreText = document.getElementById("score");
+const timeText = document.getElementById("time");
+const startScreen = document.getElementById("startScreen");
+const gameOver = document.getElementById("gameOver");
+const finalScore = document.getElementById("finalScore");
+
+let score = 0;
+let timeLeft = 30;
+let timer;
+let playing = false;
+
+function randomPosition() {
+
+    const gameWidth = game.clientWidth;
+    const gameHeight = game.clientHeight;
+
+    const dollWidth = doll.offsetWidth;
+    const dollHeight = doll.offsetHeight;
+
+    const maxX = gameWidth - dollWidth;
+    const maxY = gameHeight - dollHeight;
+
+    const x = Math.random() * maxX;
+    const y = 100 + Math.random() * (maxY - 100);
+
+    doll.style.left = x + "px";
+    doll.style.top = y + "px";
+}
+
+function startGame() {
+
+    score = 0;
+    timeLeft = 30;
+    playing = true;
+
+    scoreText.textContent = score;
+    timeText.textContent = timeLeft;
+
+    startScreen.style.display = "none";
+    gameOver.style.display = "none";
+
+    randomPosition();
+
+    clearInterval(timer);
+
+    timer = setInterval(() => {
+
+        timeLeft--;
+
+        timeText.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+            endGame();
+        }
+
+    }, 1000);
+}
+
+function endGame() {
+
+    playing = false;
+
+    clearInterval(timer);
+
+    finalScore.textContent = score;
+
+    gameOver.style.display = "flex";
+}
+
+doll.addEventListener("click", function(event) {
+
+    if (!playing) return;
+
+    score++;
+
+    scoreText.textContent = score;
+
+    // เอฟเฟกต์โดนยิง
+    createBulletEffect(event.clientX, event.clientY);
+
+    // แสดง +1
+    showScore(event.clientX, event.clientY);
+
+    // ย้ายตุ๊กตาไปตำแหน่งใหม่
+    randomPosition();
+
+});
+
+function createBulletEffect(x, y) {
+
+    const bullet = document.createElement("div");
+
+    bullet.className = "bullet";
+
+    bullet.style.left = (x - 6) + "px";
+    bullet.style.top = (y - 6) + "px";
+
+    game.appendChild(bullet);
+
+    setTimeout(() => {
+        bullet.remove();
+    }, 300);
+}
+
+function showScore(x, y) {
+
+    const message = document.createElement("div");
+
+    message.id = "message";
+    message.textContent = "+1";
+
+    message.style.left = x + "px";
+    message.style.top = y + "px";
+
+    game.appendChild(message);
+
+    setTimeout(() => {
+        message.remove();
+    }, 600);
+}
+
+// ตำแหน่งใหม่เมื่อเปิดหน้าจอ
+randomPosition();
+
+</script>
+
+</body>
+</html>
